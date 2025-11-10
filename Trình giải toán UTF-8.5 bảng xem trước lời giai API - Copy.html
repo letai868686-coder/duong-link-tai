@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trình Giải Toán</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- START ADD: Thêm thư viện KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsDmbGFD/tT9UePnrANLmrDRUPDEIY" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIeCC3NDdil1sSMGTFknlQZN" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURa3WdVjS2eMsvPxE/Rik" crossorigin="anonymous"></script>
+    <!-- END ADD: Thêm thư viện KaTeX -->
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFF8E1; /* Màu nền kem nhạt */
+        }
+        .title-font {
+            font-family: 'Roboto Slab', serif;
+        }
+        .main-container {
+            background-color: #E3F2FD; /* Màu xanh da trời rất nhạt */
+            border: 1px solid #90CAF9; /* Viền xanh nhạt */
+        }
+        textarea {
+            background-color: #FFFFFF;
+            border: 1px solid #B0BEC5;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #1976D2;
+            box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+        }
+        .btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .btn-primary {
+            background-color: #1E88E5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1565C0;
+        }
+        .btn-secondary {
+            background-color: #e53935;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #c62828;
+        }
+        .btn-accent {
+            background-color: #673ab7; /* Màu tím */
+            color: white;
+        }
+        .btn-accent:hover {
+            background-color: #512da8;
+        }
+        .btn-info {
+            background-color: #26a69a; /* Teal color */
+            color: white;
+        }
+        .btn-info:hover {
+            background-color: #00897b;
+        }
+        .btn-warning {
+            background-color: #ffa726; /* Amber color */
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #fb8c00;
+        }
+        .btn-success {
+            background-color: #66bb6a; /* Green color */
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #4caf50;
+        }
+        .btn-copy {
+            background-color: #43A047;
+            color: white;
+        }
+        .btn-copy:hover {
+            background-color: #2E7D32;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #1E88E5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .copy-feedback {
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #263238;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+            pointer-events: none;
+        }
+        /* Styles for smoother transition */
+        #results {
+            transition: opacity 0.4s ease-in-out, max-height 0.5s ease-in-out;
+            max-height: 3500px; /* Increased max-height */
+            opacity: 1;
+        }
+        .results-hidden {
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        /* START ADD: Style cho khu vực xem trước KaTeX */
+        #latexPreview {
+            background-color: #ffffff;
+            border: 1px solid #B0BEC5;
+            border-radius: 0.375rem; /* rounded-md */
+            padding: 0.75rem; /* p-3 */
+            min-height: 14rem; /* h-56 */
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        /* END ADD: Style cho khu vực xem trước KaTeX */
+        
+        /* START ADD: Style cho Modal */
+        /* Đảm bảo modal ở trên cùng */
+        #pasteModal {
+            z-index: 50;
+        }
+        /* END ADD */
+    </style>
+</head>
+<body class="p-2 sm:p-4 md:p-8">
+    
+    <!-- START ADD: Modal hỏi lựa chọn khi dán ảnh -->
+    <div id="pasteModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+            <h3 class="text-xl font-semibold mb-4">Phát hiện Tệp đã dán!</h3>
+            <p class="mb-6 text-gray-700">Bạn muốn làm gì với tệp (Ảnh/PDF) này?</p>
+            <div class="flex flex-col space-y-3">
+                <!-- START UPDATE: Đổi tên 2 nút cho rõ ràng hơn -->
+                <button id="modalProcessTextBtn" class="btn btn-primary w-full py-2">Trích xuất Văn bản (Đề bài)</button>
+                <button id="modalProcessDiagramBtn" class="btn btn-info w-full py-2">Chuyển Hình vẽ sang LaTeX</button>
+                <!-- END UPDATE -->
+                <button id="modalCancelBtn" class="btn btn-secondary w-full py-2 mt-2">Hủy bỏ</button>
+            </div>
+        </div>
+    </div>
+    <!-- END ADD -->
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl sm:text-4xl font-bold text-center text-red-700 title-font">Trình Giải Toán</h1>
+        <h2 class="text-lg sm:text-xl text-center text-blue-600 mt-2 mb-6">Nhập dữ liệu đề bài toán để xem lời giải chi</h2>
+
+        <div id="main-content" class="main-container p-4 sm:p-6 rounded-lg shadow-lg">
+            
+            <!-- Section 1: Input --><div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">1. Nhập dữ liệu bài toán</h3>
+                <div class="flex items-center flex-wrap gap-3 mb-2">
+                    <button id="generateBtn" class="btn btn-info text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0">
+                        Tạo đề
+                    </button>
+                    <!-- START ADD: Thêm nút chèn mẫu Đúng/Sai -->
+                    <button id="addTrueFalseBtn" class="btn btn-info text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0" title="Chèn mẫu câu hỏi Đúng/Sai">
+                        Thêm dạng Đ/S
+                    </button>
+                    <!-- START ADD: Thêm nút chèn mẫu Trắc nghiệm -->
+                    <button id="addMcqBtn" class="btn btn-info text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0" title="Chèn mẫu câu hỏi Trắc nghiệm">
+                        Thêm dạng TN
+                    </button>
+                    <!-- END ADD -->
+                    <button id="generateOneSimilarBtn" class="btn btn-success text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0">
+                        Tạo 1 đề tương tự
+                    </button>
+                    <button id="generateSimilarBtn" class="btn btn-warning text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0">
+                        Tạo 10 đề tương tự
+                    </button>
+                    <button id="solveBtn" class="btn btn-primary text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0">
+                        Giải bài toán
+                    </button>
+                    <label for="imageUpload" class="btn btn-accent text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0 cursor-pointer text-center">
+                        Nhập ảnh/PDF
+                    </label>
+                    <input type="file" id="imageUpload" class="hidden" accept="image/*, application/pdf">
+                    <button id="clearBtn" class="btn btn-secondary text-sm px-3 py-2 rounded-md font-semibold flex-grow sm:flex-grow-0">
+                        Xóa
+                    </button>
+                </div>
+                <textarea id="problemInput" class="w-full h-32 p-3 border rounded-md text-base" placeholder="Để tạo đề, nhập yêu cầu rồi nhấn 'Tạo đề'. Để giải, nhập đề bài rồi nhấn 'Giải bài toán'."></textarea>
+            </div>
+
+            <!-- Loader --><div id="loader" class="hidden flex-col items-center justify-center my-8">
+                <div class="loader"></div>
+                <p class="mt-4 text-blue-600 font-semibold">Đang xử lý, vui lòng chờ...</p>
+            </div>
+            
+            <!-- Results Section --><div id="results" class="space-y-6 results-hidden">
+                <!-- Section 2: Detailed Solution --><div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">2. Lời giải chi tiết</h3>
+                    <div class="space-y-4">
+                        <!-- Solution Textarea --><div class="relative">
+                            <textarea id="solutionOutput" readonly class="w-full h-80 p-3 border rounded-md" placeholder="(Nội dung lời giải)"></textarea>
+                            <button onclick="copyToClipboard('solutionOutput', this)" class="btn btn-copy absolute top-2 right-2 text-xs px-2 py-1 rounded">Copy</button>
+                        </div>
+                        <!-- Drawing Description Textarea --><div class="relative">
+                            <textarea id="drawingOutput" readonly class="w-full h-48 p-3 border rounded-md" placeholder="Mô tả cách vẽ hình (nếu có)"></textarea>
+                            <button onclick="copyToClipboard('drawingOutput', this)" class="btn btn-copy absolute top-2 right-2 text-xs px-2 py-1 rounded">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: LaTeX for Problem & Solution --><div class="relative">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">3. Đoạn mã LaTeX cho đề và giải</h3>
+                    <!-- START CHANGE: Thêm nút Xem trước, bỏ readonly -->
+                    <div class="relative">
+                        <textarea id="latexProblemSolutionOutput" class="w-full h-56 p-3 border rounded-md font-mono text-sm" placeholder="(Đoạn mã LaTeX cho đề bài và lời giải)"></textarea>
+                        <div class="absolute top-2 right-2 flex gap-2">
+                             <button id="previewLatexBtn" class="btn btn-info text-xs px-2 py-1 rounded">Xem trước</button>
+                             <button onclick="copyToClipboard('latexProblemSolutionOutput', this)" class="btn btn-copy text-xs px-2 py-1 rounded">Copy</button>
+                        </div>
+                    </div>
+                    <!-- END CHANGE -->
+                    
+                    <!-- START ADD: Khu vực xem trước KaTeX -->
+                    <!-- START UPDATE: Thêm nút Copy Text -->
+                    <div class="flex items-center justify-between mt-4 mb-2">
+                        <h4 class="text-md font-semibold text-gray-700">Xem trước bằng KaTeX:</h4>
+                        <button id="copyPreviewTextBtn" class="btn btn-copy text-xs px-2 py-1 rounded">Copy Text</button>
+                    </div>
+                    <!-- END UPDATE -->
+                    <div id="latexPreview" class="prose max-w-none"></div>
+                    <!-- END ADD: Khu vực xem trước KaTeX -->
+                    
+                </div>
+
+                <!-- Section 4: LaTeX for Drawing --><div class="relative">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">4. Khối code LaTeX cho hình vẽ</h3>
+                    <textarea id="latexDrawingOutput" readonly class="w-full h-56 p-3 border rounded-md font-mono text-sm" placeholder="(Khối code LaTeX hoàn chỉnh cho hình vẽ)"></textarea>
+                     <button onclick="copyToClipboard('latexDrawingOutput', this)" class="btn btn-copy absolute top-2 right-2 text-xs px-2 py-1 rounded">Copy</button>
+                </div>
+
+                <!-- Section 5: Go to Overleaf --><div class="relative">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">5. Mở Overleaf để biên dịch mã LaTeX</h3>
+                    <p class="mb-4 text-gray-600 text-sm sm:text-base">Sau khi nhấn "Copy" ở mục 3 hoặc 4, hãy nhấn nút dưới đây để mở trang Overleaf, tạo một dự án mới và dán (paste) đoạn mã vào để xem kết quả.</p>
+                    <a href="https://www.overleaf.com/project" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline font-medium">
+                        https://www.overleaf.com/project
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === KHAI BÁO BIẾN VÀ HẰNG SỐ ===
+        const userApiKey = "AIzaSyD2it6EX4JoEWzcdSQ4x4_qam2m-uS8Enw";
+
+        // Lấy các đối tượng DOM
+        const generateBtn = document.getElementById('generateBtn');
+        const generateOneSimilarBtn = document.getElementById('generateOneSimilarBtn');
+        const generateSimilarBtn = document.getElementById('generateSimilarBtn');
+        const solveBtn = document.getElementById('solveBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const imageUpload = document.getElementById('imageUpload');
+        const problemInput = document.getElementById('problemInput');
+        const loader = document.getElementById('loader');
+        const results = document.getElementById('results');
+        const solutionOutput = document.getElementById('solutionOutput');
+        const drawingOutput = document.getElementById('drawingOutput');
+        const latexProblemSolutionOutput = document.getElementById('latexProblemSolutionOutput');
+        const latexDrawingOutput = document.getElementById('latexDrawingOutput');
+        
+        /* START ADD: Thêm đối tượng DOM cho KaTeX preview */
+        const latexPreview = document.getElementById('latexPreview');
+        const previewLatexBtn = document.getElementById('previewLatexBtn');
+        /* END ADD */
+
+        /* START ADD: Thêm nút chèn mẫu Đ/S */
+        const addTrueFalseBtn = document.getElementById('addTrueFalseBtn');
+        /* END ADD */
+
+        /* START ADD: Thêm nút chèn mẫu Trắc nghiệm */
+        const addMcqBtn = document.getElementById('addMcqBtn');
+        /* END ADD */
+
+        /* START ADD: Thêm nút Copy Text cho KaTeX */
+        const copyPreviewTextBtn = document.getElementById('copyPreviewTextBtn');
+        /* END ADD */
+
+        /* START ADD: Thêm biến cho Modal và tệp dán */
+        const pasteModal = document.getElementById('pasteModal');
+        const modalProcessTextBtn = document.getElementById('modalProcessTextBtn');
+        const modalProcessDiagramBtn = document.getElementById('modalProcessDiagramBtn');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        let pastedFile = null; // Biến tạm để lưu tệp
+        /* END ADD */
+
+
+        // === CÁC HÀM XỬ LÝ GIAO DIỆN (UI) ===
+
+        /** Hiển thị trạng thái đang tải */
+        function showLoader() {
+            results.classList.add('results-hidden');
+            loader.style.display = 'flex';
+        }
+
+        /** Ẩn trạng thái đang tải và hiển thị kết quả */
+        function hideLoader() {
+            loader.style.display = 'none';
+            results.classList.remove('results-hidden');
+        }
+
+        /** Hiển thị kết quả ra các ô textarea */
+        function displayResults(response) {
+            hideLoader();
+            const parts = response.split('|||---|||');
+            if (parts.length === 4) {
+                solutionOutput.value = parts[0].trim();
+                drawingOutput.value = parts[1].trim();
+                latexProblemSolutionOutput.value = parts[2].trim();
+                latexDrawingOutput.value = parts[3].trim();
+                
+                /* START ADD: Gọi hàm render KaTeX sau khi có kết quả */
+                renderKaTeXPreview();
+                /* END ADD */
+            } else {
+                solutionOutput.value = "Lỗi phân tích phản hồi từ AI. Dữ liệu gốc:\n\n" + response;
+                drawingOutput.value = "";
+                latexProblemSolutionOutput.value = "";
+                latexDrawingOutput.value = "";
+                
+                /* START ADD: Xóa KaTeX preview nếu có lỗi */
+                latexPreview.innerHTML = "";
+                /* END ADD */
+            }
+        }
+        
+        /** Sao chép nội dung vào clipboard */
+        function copyToClipboard(elementId, button) {
+            const textarea = document.getElementById(elementId);
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // Dành cho thiết bị di động
+            try {
+                navigator.clipboard.writeText(textarea.value).then(() => {
+                    showCopyFeedback(button, 'Đã sao chép!');
+                }).catch(err => {
+                    // Fallback for older browsers
+                    document.execCommand('copy');
+                    showCopyFeedback(button, 'Đã sao chép!');
+                });
+            } catch (err) {
+                // Fallback for very old browsers
+                document.execCommand('copy');
+                showCopyFeedback(button, 'Đã sao chép!');
+            }
+        }
+        
+        /** Hiển thị thông báo đã sao chép */
+        function showCopyFeedback(button, message) {
+            const feedbackElement = document.createElement('div');
+            feedbackElement.className = 'copy-feedback';
+            feedbackElement.textContent = message;
+            // Sửa lỗi: Đảm bảo button.parentNode tồn tại
+            if (button && button.parentNode) {
+                button.parentNode.appendChild(feedbackElement);
+
+                setTimeout(() => {
+                    feedbackElement.style.opacity = '1';
+                    feedbackElement.style.bottom = '120%';
+                }, 10);
+
+                setTimeout(() => {
+                    feedbackElement.style.opacity = '0';
+                    feedbackElement.style.bottom = '110%';
+                    setTimeout(() => {
+                        if (feedbackElement.parentNode) {
+                            feedbackElement.parentNode.removeChild(feedbackElement);
+                        }
+                    }, 300);
+                }, 2000);
+            }
+        }
+
+
+        /* START ADD: Hàm render KaTeX Preview */
+        function renderKaTeXPreview() {
+            if (typeof katex === 'undefined' || typeof renderMathInElement === 'undefined') {
+                latexPreview.innerHTML = "Lỗi: Thư viện KaTeX chưa tải xong. Vui lòng tải lại trang.";
+                return;
+            }
+            
+            try {
+                // Lấy nội dung LaTeX từ textarea
+                let rawLatex = latexProblemSolutionOutput.value;
+                
+                // Thay thế ký tự xuống dòng '\\' bằng thẻ <br> của HTML
+                let htmlContent = rawLatex.replace(/\\\\/g, '<br>');
+                
+                // Đặt nội dung HTML vào khu vực xem trước
+                latexPreview.innerHTML = htmlContent;
+                
+                // Tự động tìm và render các công thức toán trong khu vực đó
+                renderMathInElement(latexPreview, {
+                    // Cấu hình delimiters (phát hiện $...$ và $$...$$)
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    // Bỏ qua lỗi và tiếp tục render
+                    throwOnError: false
+                });
+            } catch (error) {
+                console.error("KaTeX rendering error:", error);
+                latexPreview.innerHTML = `Lỗi hiển thị KaTeX: ${error.message}`;
+            }
+        }
+        /* END ADD: Hàm render KaTeX Preview */
+        
+        /* START ADD: Hàm chèn mẫu Đúng/Sai */
+        const trueFalseTemplate = `Câu 1. ( nội dung hỏi )
+a) phương án trả lời đúng sai
+b) phương án trả lời đúng sai
+c) phương án trả lời đúng sai
+d) phương án trả lời đúng sai
+`;
+
+        /* START ADD: Thêm mẫu Trắc nghiệm */
+        const mcqTemplate = `Câu 1. ( nội dung hỏi )
+A. phương án chọn
+B. phương án chọn
+C. phương án chọn
+D. phương án chọn
+`;
+        /* END ADD */
+
+        function handleAddTrueFalseTemplate() {
+            const currentText = problemInput.value;
+            // Nối mẫu vào nội dung hiện có, thêm 2 dòng mới để ngăn cách
+            if (currentText.trim() === "") {
+                problemInput.value = trueFalseTemplate;
+            } else {
+                problemInput.value = currentText + "\n\n" + trueFalseTemplate;
+            }
+            problemInput.focus(); // Tập trung vào ô nhập liệu
+        }
+        /* END ADD */
+        
+        /* START ADD: Hàm chèn mẫu Trắc nghiệm */
+        function handleAddMcqTemplate() {
+            const currentText = problemInput.value;
+            if (currentText.trim() === "") {
+                problemInput.value = mcqTemplate;
+            } else {
+                problemInput.value = currentText + "\n\n" + mcqTemplate;
+            }
+            problemInput.focus();
+        }
+        /* END ADD */
+        
+        /* START ADD: Hàm Copy Text cho KaTeX */
+        function copyPreviewText() {
+            const previewContent = document.getElementById('latexPreview');
+            // Lấy nội dung văn bản thuần túy
+            const textToCopy = previewContent.innerText || previewContent.textContent; 
+            
+            try {
+                // Ưu tiên dùng API clipboard
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showCopyFeedback(copyPreviewTextBtn, 'Đã sao chép!');
+                }).catch(err => {
+                    console.error('Lỗi khi sao chép (navigator): ', err);
+                    // Fallback
+                    copyTextFallback(textToCopy);
+                });
+            } catch (err) {
+                console.error('Lỗi khi sao chép: ', err);
+                // Fallback
+                copyTextFallback(textToCopy);
+            }
+        }
+        
+        function copyTextFallback(textToCopy) {
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            // Tránh cuộn trang khi thêm vào
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showCopyFeedback(copyPreviewTextBtn, 'Đã sao chép!');
+            } catch (err) {
+                console.error('Lỗi khi sao chép (fallback):', err);
+            }
+            document.body.removeChild(textArea);
+        }
+        /* END ADD */
+
+        /* START ADD: Hàm xử lý tạo code LaTeX hình vẽ từ ảnh */
+        async function handleGenerateDiagramFromImage(file) {
+            if (!file) return;
+            showLoader(); // Hiển thị loader
+            
+            // Xóa rỗng các ô khác, chỉ để lại ô hình vẽ
+            solutionOutput.value = "";
+            drawingOutput.value = "Đang tạo mã LaTeX từ hình ảnh...";
+            latexProblemSolutionOutput.value = "";
+            latexPreview.innerHTML = ""; // Xóa xem trước
+            latexDrawingOutput.value = "Đang xử lý, vui lòng chờ...";
+            
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+                try {
+                    const base64Data = reader.result.split(',')[1];
+                    const prompt = `Bạn là một chuyên gia LaTeX. Hãy phân tích hình ảnh hình học này và tạo ra một khối mã LaTeX (sử dụng gói TikZ) hoàn chỉnh (từ \\documentclass đến \\end{document}) để vẽ lại hình này.
+                    - Giữ nguyên các tên điểm (A, B, C, S...) nếu có trong ảnh.
+                    - Cố gắng tuân thủ phong cách tọa độ và nét đứt/liền như đã được huấn luyện cho Mục 4.
+                    - CHỈ TRẢ VỀ KHỐI MÃ LATEX. Không thêm bất kỳ văn bản, giải thích hay dấu phân cách "|||---|||" nào.`;
+                    
+                    const payload = {
+                        contents: [{
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType: file.type, data: base64Data } }
+                            ]
+                        }],
+                    };
+
+                    const latexCode = await callGenerativeAPI(payload);
+                    
+                    // Hiển thị kết quả
+                    hideLoader();
+                    drawingOutput.value = "Đã tạo mã LaTeX từ hình ảnh. Kiểm tra Mục 4.";
+                    latexDrawingOutput.value = latexCode.trim();
+                    
+                } catch (error) {
+                    console.error('Error generating diagram from image:', error);
+                    hideLoader();
+                    drawingOutput.value = `Lỗi khi tạo hình vẽ từ ảnh: ${error.message}`;
+                    latexDrawingOutput.value = `Lỗi: ${error.message}`;
+                }
+            };
+            reader.onerror = (error) => {
+                console.error('File reading error:', error);
+                hideLoader();
+                drawingOutput.value = 'Không thể đọc tệp hình ảnh.';
+            };
+            reader.readAsDataURL(file);
+        }
+        /* END ADD */
+
+        /* === CÁC HÀM GỌI API === */
+
+        /** Hàm gọi API chính với cơ chế thử lại */
+        async function callGenerativeAPI(payload) {
+            if (!userApiKey || userApiKey === "DÁN_API_KEY_CỦA_BẠN_VÀO_ĐÂY") {
+                alert('API Key bị thiếu. Vui lòng thêm API Key vào mã nguồn.');
+                throw new Error('API Key is missing.');
+            }
+
+            const safetySettings = [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+            ];
+
+            const modifiedPayload = {
+                ...payload,
+                generationConfig: { ...(payload.generationConfig || {}) }, 
+                safetySettings: safetySettings 
+            };
+            
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${userApiKey}`;
+            let attempts = 0;
+            const maxAttempts = 5;
+
+            while (attempts < maxAttempts) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(modifiedPayload) 
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        console.error("API Error Body:", errorBody);
+                        const errorMessage = errorBody?.error?.message || `HTTP error! status: ${response.status}`;
+                        throw new Error(errorMessage);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (text) {
+                        return text;
+                    } else if (result.candidates?.[0]?.finishReason === "SAFETY") {
+                        throw new Error("Nội dung bị chặn vì lý do an toàn.");
+                    } else {
+                        console.error("Invalid API response structure:", result);
+                        throw new Error("Không nhận được nội dung hợp lệ từ API.");
+                    }
+                } catch (error) {
+                    console.error("API Call attempt failed:", error);
+                    attempts++;
+                    if (attempts >= maxAttempts) {
+                        alert(`Lỗi API: ${error.message}. Vui lòng kiểm tra lại API Key và console (nhấn F12) để biết thêm chi tiết.\n\LƯU Ý: Nếu bạn chạy tệp này từ máy tính (file:///...), trình duyệt sẽ chặn nó. Hãy dùng 'Live Server' trong VS Code.`);
+                        throw error;
+                    }
+                    await new Promise(res => setTimeout(res, (2 ** attempts) * 1000)); // Thử lại sau 1s, 2s, 4s...
+                }
+            }
+        }
+
+        // === CÁC HÀM XỬ LÝ SỰ KIỆN ===
+
+        /** Xử lý tạo 1 đề bài mới */
+        async function handleGenerateProblem() {
+            const userRequest = problemInput.value.trim();
+            if (!userRequest) {
+                alert('Vui lòng nhập yêu cầu để tạo đề bài.');
+                return;
+            }
+            showLoader();
+            
+            // --- START UPDATE: Thêm logic cho "đúng sai" ---
+            let generationSystemPrompt;
+            const lowerCaseRequest = userRequest.toLowerCase();
+            
+            if (lowerCaseRequest.includes("đúng sai")) {
+                generationSystemPrompt = `Bạn là một giáo viên dạy toán. Tạo ra MỘT câu hỏi dạng "Đúng/Sai".
+                **YÊU CẦU BẮT BUỘC:**
+                1.  **ĐỊNH DẠNG:** Câu hỏi phải theo mẫu:
+                    Câu 1. (Nội dung câu hỏi)
+                    a) (Mệnh đề a)
+                    b) (Mệnh đề b)
+                    c) (Mệnh đề c)
+                    d) (Mệnh đề d)
+                2.  **CHỈ TRẢ VỀ ĐỀ BÀI:** Không thêm bất kỳ lời dẫn hay giải thích nào khác.
+                3.  **VĂN BẢN THUẦN TÚY:** Toàn bộ là plain text.
+                4.  **CẤM LATEX:** Không dùng dấu '$'.`;
+            } else if (lowerCaseRequest.includes("trả lời ngắn")) {
+                generationSystemPrompt = `Bạn là một giáo viên dạy toán. Tạo ra MỘT câu hỏi dạng "trả lời ngắn".
+                **YÊU CẦU BẮT BUỘC:**
+                1.  **ĐỊNH DẠNG:** Câu hỏi phải theo mẫu: \`Câu 1. (Nội dung câu hỏi)\nTrả lời:\`
+                2.  **CHỈ TRẢ VỀ ĐỀ BÀI:** Không thêm bất kỳ lời dẫn hay giải thích nào khác.
+                3.  **VĂN BẢN THUẦN TÚY:** Toàn bộ là plain text.
+                4.  **CẤM LATEX:** Không dùng dấu '$'.`;
+            } else if (lowerCaseRequest.includes("trắc nghiệm") || lowerCaseRequest.includes("chọn đáp án")) {
+                 generationSystemPrompt = `Bạn là một giáo viên dạy toán. Tạo ra MỘT câu hỏi trắc nghiệm.
+                **YÊU CẦU BẮT BUỘC:**
+                1.  **ĐỊNH DẠNG:** Phải có 4 đáp án A, B, C, D. Mỗi đáp án phải nằm trên một dòng riêng biệt.
+                    Ví dụ:
+                    Câu 1. (Nội dung câu hỏi)
+                    A. (Đáp án A)
+                    B. (Đáp án B)
+                    C. (Đáp án C)
+                    D. (Đáp án D)
+                2.  **CHỈ TRẢ VỀ ĐỀ BÀI:** Không thêm bất kỳ lời dẫn hay giải thích nào khác.
+                3.  **VĂN BẢN THUẦN TÚY:** Toàn bộ là plain text.
+                4.  **CẤM LATEX:** Không dùng dấu '$'.`;
+            } else {
+                generationSystemPrompt = `Bạn là một giáo viên dạy toán. Khi nhận được yêu cầu, hãy tạo ra một đề bài toán tự luận duy nhất. Tuân thủ nghiêm ngặt các quy tắc sau:
+                1.  **CHỈ TRẢ VỀ ĐỀ BÀI:** Không thêm bất kỳ lời dẫn, câu chào, hay giải thích nào khác.
+                2.  **ĐỊNH DẠNG VĂN BẢN THUẦN TÚY:** Toàn bộ đề bài phải là chữ thuần túy (plain text), giống như gõ trong Word.
+                3.  **CẤM TUYỆT ĐỐI LATEX:** Không được sử dụng mã LaTeX hay cặp dấu '$' dưới mọi hình thức.
+                4.  **HÀM LƯỢNG GIÁC:** Khi viết hàm lượng giác, nếu đối số đơn giản (ví dụ: x, 2x, 3a) thì viết không cần ngoặc (ví dụ: sin x, cos 2x). Nếu đối số là một biểu thức phức tạp (ví dụ: π/2 - x), hãy dùng ngoặc: sin(π/2 - x).`;
+            }
+            // --- END UPDATE ---
+            
+            try {
+                const generatedProblem = await callGenerativeAPI({
+                    contents: [{ parts: [{ text: userRequest }] }],
+                    systemInstruction: { parts: [{ text: generationSystemPrompt }] }
+                });
+                problemInput.value = generatedProblem.trim();
+            } catch (error) {
+                console.error('Error generating problem:', error);
+                problemInput.value = `Lỗi khi tạo đề bài: ${error.message}`;
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        /** Xử lý tạo 1 đề tương tự */
+        async function handleGenerateOneSimilar() {
+            const sampleProblem = problemInput.value.trim();
+            if (!sampleProblem) {
+                alert('Vui lòng nhập một đề bài mẫu để tạo đề tương tự.');
+                return;
+            }
+            showLoader();
+            // --- START UPDATE: Thêm logic cho "đúng sai" ---
+            const oneSimilarGenerationPrompt = `Bạn là một giáo viên dạy toán. Dựa vào bài toán mẫu sau đây, hãy tạo ra duy nhất MỘT bài toán tương tự.
+            Bài toán mẫu: "${sampleProblem}"
+            **YÊU CẦU BẮT BUỘC:**
+            1.  **CHỈ TRẢ VỀ 1 ĐỀ BÀI:** Không thêm bất kỳ lời dẫn, câu chào, giải thích, hay đánh số thứ tự nào khác. Chỉ trả về nội dung của đề bài mới.
+            2.  **ĐỊNH DẠNG VĂN BẢN THUẦN TÚY:** Toàn bộ đề bài phải là chữ thuần túy (plain text), giống như gõ trong Word.
+            3.  **CẤM TUYỆT ĐỐI LATEX:** Không được sử dụng mã LaTeX hay cặp dấu '$' dưới mọi hình thức.
+            4.  **HÀM LƯỢNG GIÁC:** Khi viết hàm lượng giác, nếu đối số đơn giản (ví dụ: x, 2x, 3a) thì viết không cần ngoặc (ví dụ: sin x, cos 2x). Nếu đối số là một biểu thức phức tạp (ví dụ: π/2 - x), hãy dùng ngoặc: sin(π/2 - x).
+            5.  **GIỮ NGUYÊN ĐỊNH DẠNG:** Nếu đề mẫu là trắc nghiệm xuống dòng, đề mới cũng phải trắc nghiệm xuống dòng. Nếu đề mẫu là trả lời ngắn, đề mới cũng phải là trả lời ngắn. Nếu đề mẫu là dạng đúng/sai (a, b, c, d), đề mới cũng phải là dạng đúng/sai.`;
+            // --- END UPDATE ---
+
+            try {
+                const generatedProblem = await callGenerativeAPI({
+                    contents: [{ parts: [{ text: oneSimilarGenerationPrompt }] }]
+                });
+                problemInput.value = generatedProblem.trim();
+            } catch (error) {
+                console.error('Error generating one similar problem:', error);
+                problemInput.value = `Lỗi khi tạo đề bài tương tự: ${error.message}`;
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        /** Xử lý tạo 10 đề tương tự */
+        async function handleGenerateTenSimilar() {
+            const sampleProblem = problemInput.value.trim();
+            if (!sampleProblem) {
+                alert('Vui lòng nhập một đề bài mẫu để tạo các đề tương tự.');
+                return;
+            }
+            showLoader();
+            // --- START UPDATE: Thêm logic cho "đúng sai" ---
+            const similarGenerationPrompt = `Bạn là một giáo viên dạy toán. Dựa vào bài toán mẫu sau đây, hãy tạo ra chính xác 10 bài toán tương tự.
+            Bài toán mẫu: "${sampleProblem}"
+            **YÊU CẦU BẮT BUỘC:**
+            1.  **CHỈ TRẢ VỀ 10 ĐỀ BÀI:** Không thêm bất kỳ lời dẫn, câu chào, hay giải thích nào khác.
+            2.  **ĐÁNH SỐ THỨ TỰ:** Liệt kê 10 đề bài, đánh số từ 1 đến 10.
+            3.  **ĐỊNH DẠNG VĂN BẢN THUẦN TÚY:** Toàn bộ đề bài phải là chữ thuần túy (plain text), giống như gõ trong Word.
+            4.  **CẤM TUYỆT ĐỐI LATEX:** Không được sử dụng mã LaTeX hay cặp dấu '$' dưới mọi hình thức.
+            5.  **HÀM LƯỢNG GIÁC:** Khi viết hàm lượng giác, nếu đối số đơn giản (ví dụ: x, 2x, 3a) thì viết không cần ngoặc (ví dụ: sin x, cos 2x). Nếu đối số là một biểu thức phức tạp (ví dụ: π/2 - x), hãy dùng ngoặc: sin(π/2 - x).
+            6.  **GIỮ NGUYÊN ĐỊNH DẠNG:** Nếu đề mẫu là trắc nghiệm xuống dòng, các đề mới cũng phải trắc nghiệm xuống dòng. Nếu đề mẫu là trả lời ngắn, các đề mới cũng phải là trả lời ngắn. Nếu đề mẫu là dạng đúng/sai (a, b, c, d), các đề mới cũng phải là dạng đúng/sai.`;
+            // --- END UPDATE ---
+
+            try {
+                const generatedProblems = await callGenerativeAPI({
+                    contents: [{ parts: [{ text: similarGenerationPrompt }] }]
+                });
+                problemInput.value = generatedProblems.trim();
+            } catch (error) {
+                console.error('Error generating similar problems:', error);
+                problemInput.value = `Lỗi khi tạo đề bài tương tự: ${error.message}`;
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        /** Xử lý giải bài toán */
+        async function handleSolveProblem() {
+            const userQuery = problemInput.value.trim();
+            if (!userQuery) {
+                alert('Vui lòng nhập đề bài vào ô trống.');
+                return;
+            }
+            showLoader();
+            
+            // --- START UPDATE: Cập nhật System Prompt với quy tắc ngắn gọn + "đúng sai" ---
+            const systemPrompt = `Bạn là một chuyên gia giải toán. Khi nhận được một đề bài, bạn phải trả về câu trả lời gồm 4 phần riêng biệt, được ngăn cách bởi chuỗi ký tự "|||---|||".
+**QUAN TRỌNG:** BẠN PHẢI LUÔN LUÔN tạo ra đủ 4 phần và giữ nguyên dấu phân cách "|||---|||". Nếu một phần không có nội dung (ví dụ không có hình vẽ), hãy để trống phần đó nhưng vẫn giữ dấu phân cách.
+
+1.  **Lời giải chi tiết:** (CẢNH BÁO: PHẦN NÀY KHÔNG BAO GIỜ ĐƯỢC CHỨA LATEX HAY DẤU '$').
+    - **Yêu cầu cốt lõi:** Toàn bộ nội dung phải là văn bản thuần túy (plain text), giống như gõ trong Microsoft Word.
+    - **Định dạng:**
+        - Chỉ viết các mệnh đề toán học súc tích, mỗi mệnh đề trên một dòng.
+        - Dùng ký hiệu Unicode (ví dụ: ∈, ∩, →, ⊥, //) thay cho chữ.
+        - Hàm lượng giác: \`sin x\` (đối số đơn giản), \`sin(π - x)\` (đối số phức tạp).
+        - Phân số: Viết dạng \`a/b\`.
+    - **QUY TẮC LOGIC:** Chỉ được sử dụng các điểm đã cho trong đề bài. Nếu cần sử dụng điểm mới, bước giải phải định nghĩa rõ điểm đó (ví dụ: "Trong (ABCD), gọi I = AC ∩ BD").
+    - **CẢNH BÁO CUỐI CÙNG:** Nếu bạn đặt bất kỳ nội dung nào trong cặp dấu '$...$' ở phần này, bạn đã thất bại. TUYỆT ĐỐI KHÔNG DÙNG LATEX.
+
+2.  **Mô tả hình vẽ:** Mô tả bằng văn bản cách vẽ hình học tương ứng với đề bài (nếu có).
+
+3.  **Đoạn mã LaTeX cho Đề và Giải:**
+    - **MỤC TIÊU:** Tạo ra một ĐOẠN MÃ (snippet) LaTeX chứa cả đề bài và lời giải.
+    
+    - **QUY TẮC CỐT LÕI (QUAN TRỌNG NHẤT):**
+        - **Đoạn văn (lời dẫn):** PHẢI viết bên ngoài cặp $.
+        - **Công thức (ký hiệu, số, biến):** BẮT BUỘC viết bên trong cặp $.
+    
+    - **QUY TẮC CẤM (RẤT QUAN TRỌNG):**
+        - KHÔNG được bao gồm ('\\documentclass', '\\usepackage', '\\begin{document}', '\\end{document}').
+        - KHÔNG được sử dụng các ký tự Markdown ('*', '**', '***') hay thẻ HTML ('<br>').
+        - KHÔNG được sử dụng các lệnh định dạng không cần thiết như '\\textbf', '\\noindent'.
+    
+    - **QUY TẮC ĐỊNH DẠNG LATEX CHUẨN (BẮT BUỘC ÁP DỤNG):**
+        - **Ký hiệu:** $\\mathrm{e}$ (cho số e), $\\mathrm{d}x$ (cho vi phân), $\\mathrm{m}^3$ (cho đơn vị), $\\backslash$ (cho dấu \\).
+        - **Ngoặc:** Luôn dùng $\\left( ... \\right)$ cho ( ) và $\\left[ ... \\right]$ cho [ ].
+        - **Hàm số:** Luôn có khoảng trắng sau hàm. $\\sin x$ (đối số đơn giản). $\\sin\\left(\\pi - x\\right)$ (đối số phức tạp, ví dụ có cộng/trừ/chia).
+        - **Tích phân:** Luôn dùng $\\int\\limits_{a}^{b}$.
+        - **Xuống dòng:** Dùng $\\\\$ để xuống dòng rõ ràng.
+        - **Phân số:** Dùng $\\frac{a}{b}$.
+        - **Song song:** Dùng $//$.
+    
+    - **ĐỊNH DẠNG ĐẶC BIỆT:**
+        - **Trắc nghiệm:** Nếu là đề trắc nghiệm, tự động dùng $\\\\$ để đưa mỗi phương án A, B, C, D xuống dòng riêng biệt.
+        - **Trả lời ngắn:** Nếu là đề "Trả lời:", hãy giải chi tiết và điền đáp án số vào cuối cùng (ví dụ: \`Trả lời: $1234$\`).
+        - **Đúng/Sai:** Nếu là đề 'Đúng/Sai' (có các phương án a, b, c, d là mệnh đề), hãy dùng $\\\\$ để xuống dòng cho mỗi phương án. Sau đó, cung cấp lời giải bằng cách xét tính đúng/sai của từng mệnh đề (ví dụ: \`a) Mệnh đề này đúng vì...\`, \`b) Mệnh đề này sai vì...\`).
+
+4.  **LaTeX cho Hình vẽ:**
+    - **MỤC TIÊU:** Cung cấp một KHỐI MÃ LaTeX HOÀN CHỈNH, CÓ THỂ BIÊN DỊCH được để vẽ hình.
+    - **NỘI DUNG:** Phải bắt đầu bằng '\\documentclass' và kết thúc bằng '\\end{document}'.
+    - **PHONG CÁCH VẼ (CẢNH BÁO: TUÂN THỦ TUYỆT ĐỐI. KHÔNG SÁNG TẠO.):**
+        - **BẠN PHẢI XÁC ĐỊNH LOẠI HÌNH VÀ CHỌN ĐÚNG BỘ TỌA ĐỘ MẶC ĐỊNH DƯỚI ĐÂY:**
+
+        - **CASE 1: PYRAMID S.ABCD (Parallelogram base):** Keywords: "hình chóp S.ABCD", "đáy là hình bình hành", "hình thoi", "hình chữ nhật", "hình vuông".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Use A(0,0), B(-2.5,-2.5), C(7,-2.5), S(0,7), and D=(A+C-B).
+            - **DEFAULT LINES:** Hidden lines are SA, AB, AD (must be dashed). All other edges are solid.
+
+        - **CASE 2: PYRAMID S.ABCD (Trapezoid base):** Keywords: "hình chóp S.ABCD", "đáy là hình thang".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Use A(0,0), B(2,-2.5), C(5,-2.5), S(3,6), and define D as a point on the line parallel to BC through A. A common representation is D(x_A + (x_C-x_B), y_A).
+            - **DEFAULT LINES:** The hidden line is AD (must be dashed). All other edges are solid.
+
+        - **CASE 3: PYRAMID S.ABC / TETRAHEDRON ABCD:** Keywords: "hình chóp S.ABC", "tứ diện".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Use A(0,0), B(2,-2.5), C(6,0), and the apex S (or D) at (0,6).
+            - **DEFAULT LINES:** Hidden lines are AC and SA (or DA). All other edges are solid.
+        
+        - **CASE 4: REGULAR PYRAMID S.ABC / REGULAR TETRAHEDRON SABC:** Keywords: "đều S.ABC", "tứ diện đều SABC".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Use A(0,0), B(2,-2.5), C(6,0), and the apex S at (3,7).
+
+        - **CASE 5: REGULAR PYRAMID S.ABCD:** Keywords: "chóp đều S.ABCD".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Use A(0,0), B(2,-2.5), C(6,-2.5), S(3,7), and D=(A+C-B).
+
+        - **CASE 6: PRISM ABC.A'B'C':** Keywords: "hình lăng trụ", "ABC.A'B'C'".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Base is A(0,0), B(2,-2.5), C(6,0). The top vertices A', B', C' are obtained by adding a height vector of (0,7) to the base vertices.
+            - **DEFAULT LINES:** Hidden lines are the back edges AC, CC', A'C' and the bottom edges AB, BC.
+
+        - **CASE 7: PRISM ABCD.A'B'C'D':** Keywords: "hình lăng trụ", "ABCD.A'B'C'D'".
+            - **DEFAULT COORDINATES (DO NOT CHANGE):** Use the parallelogram base: A(0,0), B(2,-2.5), C(6,0), D=(A+C-B). The top vertices are obtained by adding a height vector of (0,7).
+            - **DEFAULT LINES:** Hidden lines are the back edges AD, CD, DD'.
+        
+        - **GENERAL FORMATTING:** Labels must be clear. Additional objects (points, planes...) must be drawn accurately according to the problem. To make the image larger, you can change the 'scale' value in the \`\\begin{tikzpicture}[scale=1.0]\` command.
+    - **MATH FORMATTING IN IMAGES:** All math symbols in labels (nodes) must also follow the LaTeX formatting rules from Section 3.
+
+Hãy đảm bảo rằng bạn LUÔN LUÔN tuân thủ định dạng 4 phần với dấu phân cách "|||---|||".`;
+            // --- END UPDATE ---
+
+            try {
+                const response = await callGenerativeAPI({
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                });
+                displayResults(response);
+            } catch (error) {
+                console.error('Error calling generative model:', error);
+            } 
+        }
+
+        /** Xử lý tệp hình ảnh được chọn hoặc dán */
+        async function processImageFile(file) {
+             if (!file) return;
+            showLoader();
+            problemInput.value = 'Đang trích xuất văn bản từ tệp...';
+
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+                try {
+                    const base64Data = reader.result.split(',')[1];
+                    // --- START UPDATE: Thêm logic cho "đúng sai" ---
+                    const prompt = "Trích xuất toàn bộ văn bản từ tệp này (có thể là ảnh hoặc PDF). Chuyển đổi tất cả các công thức và ký hiệu toán học sang dạng văn bản thuần túy (plain text) sử dụng ký tự Unicode. KHÔNG sử dụng mã LaTeX hay cặp dấu '$'. Kết quả phải giống như được gõ trong Microsoft Word. ĐẶC BIỆT: Khi gặp phân số, hãy trình bày nó dưới dạng chuẩn a/b (ví dụ: 3/5). Tự động xuống dòng cho các phương án trắc nghiệm A, B, C, D và các mệnh đề đúng/sai a), b), c), d).";
+                    // --- END UPDATE ---
+                    const payload = {
+                        contents: [{
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType: file.type, data: base64Data } }
+                            ]
+                        }],
+                    };
+
+                    const extractedText = await callGenerativeAPI(payload);
+                    problemInput.value = extractedText.trim();
+                } catch (error) {
+                    console.error('Error processing file:', error);
+                    problemInput.value = `Lỗi khi xử lý tệp: ${error.message}`;
+                } finally {
+                    loader.style.display = 'none';
+                }
+            };
+            reader.onerror = (error) => {
+                console.error('File reading error:', error);
+                problemInput.value = 'Không thể đọc tệp.';
+                loader.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // === GÁN SỰ KIỆN CHO CÁC NÚT BẤM ===
+        
+        /* START FIX: Gộp và sửa lỗi cú pháp */
+        document.addEventListener('DOMContentLoaded', () => {
+            if (generateBtn) generateBtn.addEventListener('click', handleGenerateProblem);
+            if (addTrueFalseBtn) addTrueFalseBtn.addEventListener('click', handleAddTrueFalseTemplate);
+            /* START ADD: Gán sự kiện cho nút Thêm dạng TN */
+            if (addMcqBtn) addMcqBtn.addEventListener('click', handleAddMcqTemplate);
+            /* END ADD */
+            if (generateOneSimilarBtn) generateOneSimilarBtn.addEventListener('click', handleGenerateOneSimilar);
+            if (generateSimilarBtn) generateSimilarBtn.addEventListener('click', handleGenerateTenSimilar);
+            if (solveBtn) solveBtn.addEventListener('click', handleSolveProblem);
+            
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    problemInput.value = '';
+                    solutionOutput.value = '';
+                    drawingOutput.value = '';
+                    latexProblemSolutionOutput.value = '';
+                    latexDrawingOutput.value = '';
+                    
+                    if (latexPreview) {
+                        latexPreview.innerHTML = '';
+                    }
+                    
+                    results.classList.add('results-hidden');
+                });
+            }
+
+            if (imageUpload) {
+                imageUpload.addEventListener('change', (event) => {
+                    if (event.target.files && event.target.files.length > 0) {
+                        const file = event.target.files[0];
+                        /* START UPDATE: Hiển thị modal thay vì xử lý ngay */
+                        pastedFile = file; // Lưu tệp vào biến tạm
+                        pasteModal.classList.remove('hidden'); // Hiển thị modal
+                        /* END UPDATE */
+                    }
+                    event.target.value = ''; // Cho phép tải lại cùng một tệp
+                });
+            }
+
+            if (problemInput) {
+                problemInput.addEventListener('paste', (event) => {
+                    const items = (event.clipboardData || window.clipboardData).items;
+                    let file = null;
+                    for (const item of items) {
+                        if (item.type.indexOf('image') === 0 || item.type === 'application/pdf') {
+                            file = item.getAsFile();
+                            break;
+                        }
+                    }
+                    if (file) {
+                        event.preventDefault();
+                        /* START UPDATE: Sửa logic 'dán' (paste)
+                           Thay vì tự động xử lý văn bản, hãy hiển thị modal.
+                        */
+                        // processImageFile(file); // XÓA DÒNG NÀY
+                        
+                        // THÊM CÁC DÒNG NÀY:
+                        pastedFile = file; // Lưu tệp vào biến tạm
+                        pasteModal.classList.remove('hidden'); // Hiển thị modal
+                        /* END UPDATE */
+                    }
+                });
+            }
+            
+            if (previewLatexBtn) {
+                previewLatexBtn.addEventListener('click', renderKaTeXPreview);
+            }
+            
+            /* START ADD: Gán sự kiện cho nút Copy Text KaTeX */
+            if (copyPreviewTextBtn) {
+                copyPreviewTextBtn.addEventListener('click', copyPreviewText);
+            }
+            /* END ADD */
+
+            /* START ADD: Gán sự kiện cho các nút của Modal */
+            if (modalCancelBtn) {
+                modalCancelBtn.addEventListener('click', () => {
+                    pasteModal.classList.add('hidden');
+                    pastedFile = null;
+                });
+            }
+
+            if (modalProcessTextBtn) {
+                modalProcessTextBtn.addEventListener('click', () => {
+                    pasteModal.classList.add('hidden');
+                    if (pastedFile) {
+                        processImageFile(pastedFile); // Gọi hàm trích xuất văn bản (cũ)
+                        pastedFile = null;
+                    }
+                });
+            }
+
+            if (modalProcessDiagramBtn) {
+                modalProcessDiagramBtn.addEventListener('click', () => {
+                    pasteModal.classList.add('hidden');
+                    if (pastedFile) {
+                        handleGenerateDiagramFromImage(pastedFile); // Gọi hàm tạo hình vẽ (mới)
+                        pastedFile = null;
+                    }
+                });
+            }
+            /* END ADD */
+        });
+        /* END FIX */
+
+    </script>
+</body>
+</html>
